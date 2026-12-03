@@ -33,9 +33,6 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
-    const openh264_dep = b.dependency("openh264", .{
-        .target = target,
-    });
 
     const omit_frame_pointer = false;
     const pic = true;
@@ -66,7 +63,6 @@ pub fn build(b: *std.Build) void {
     lib.root_module.linkLibrary(libmp3lame);
     lib.root_module.linkLibrary(libvorbis_dep.artifact("vorbis"));
     lib.root_module.linkLibrary(libogg_dep.artifact("ogg"));
-    lib.root_module.linkLibrary(openh264_dep.artifact("openh264_encoder"));
     lib.root_module.addIncludePath(b.path("."));
     if (is_windows) {
         // Upstream configure's mingw EXTRALIBS.
@@ -660,7 +656,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBOAPV = false,
         .CONFIG_LIBOPENCV = false,
         .CONFIG_LIBOPENCOLORIO = false,
-        .CONFIG_LIBOPENH264 = true,
+        .CONFIG_LIBOPENH264 = false,
         .CONFIG_LIBOPENJPEG = false,
         .CONFIG_LIBOPENMPT = false,
         .CONFIG_LIBOPENVINO = false,
@@ -1863,7 +1859,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_AV1_MF_ENCODER = false,
         .CONFIG_AV1_VAAPI_ENCODER = false,
         .CONFIG_AV1_VULKAN_ENCODER = false,
-        .CONFIG_LIBOPENH264_ENCODER = true,
+        .CONFIG_LIBOPENH264_ENCODER = false,
         .CONFIG_H264_AMF_ENCODER = false,
         .CONFIG_H264_D3D12VA_ENCODER = false,
         .CONFIG_H264_MF_ENCODER = false,
@@ -4630,8 +4626,6 @@ const all_sources = [_][]const u8{
     //"libavcodec/liblc3dec.c",
     //"libavcodec/liblc3enc.c",
     "libavcodec/libmp3lame.c",
-    "libavcodec/libopenh264.c",
-    "libavcodec/libopenh264enc.c",
     //"libavcodec/libmpeghdec.c",
     //"libavcodec/liboapvenc.c",
     //"libavcodec/libopencore-amr.c",
