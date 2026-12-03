@@ -181,6 +181,9 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_H264_V4L2M2M_ENCODER
     &ff_h264_v4l2m2m_encoder,
 #endif
+#if CONFIG_H264_VIDEOTOOLBOX_ENCODER
+    &ff_h264_videotoolbox_encoder,
+#endif
 #if CONFIG_HEVC_V4L2M2M_ENCODER
     &ff_hevc_v4l2m2m_encoder,
 #endif

@@ -64,6 +64,12 @@ pub fn build(b: *std.Build) void {
     lib.root_module.linkLibrary(libvorbis_dep.artifact("vorbis"));
     lib.root_module.linkLibrary(libogg_dep.artifact("ogg"));
     lib.root_module.addIncludePath(b.path("."));
+    if (is_darwin) {
+        // Upstream configure's VideoToolbox EXTRALIBS.
+        for ([_][]const u8{ "VideoToolbox", "CoreMedia", "CoreVideo", "CoreFoundation", "CoreServices" }) |framework| {
+            lib.root_module.linkFramework(framework, .{});
+        }
+    }
     if (is_windows) {
         // Upstream configure's mingw EXTRALIBS.
         lib.root_module.linkSystemLibrary("ws2_32", .{});
@@ -505,27 +511,27 @@ pub fn build(b: *std.Build) void {
         .HAVE_IDXGIOUTPUT5 = is_windows,
         .HAVE___X_ABI_CWINDOWS_CGRAPHICS_CCAPTURE_CIGRAPHICSCAPTURESESSION5 = false,
         .HAVE_IDIRECT3DDXGIINTERFACEACCESS = false,
-        .HAVE_KCMVIDEOCODECTYPE_HEVC = false,
-        .HAVE_KCMVIDEOCODECTYPE_HEVCWITHALPHA = false,
-        .HAVE_KCMVIDEOCODECTYPE_VP9 = false,
-        .HAVE_KCMVIDEOCODECTYPE_AV1 = false,
-        .HAVE_KCVPIXELFORMATTYPE_420YPCBCR10BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR8BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR10BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR16BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR8BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR10BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR16BIPLANARVIDEORANGE = false,
-        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR8_YUVS = false,
+        .HAVE_KCMVIDEOCODECTYPE_HEVC = is_darwin,
+        .HAVE_KCMVIDEOCODECTYPE_HEVCWITHALPHA = is_darwin,
+        .HAVE_KCMVIDEOCODECTYPE_VP9 = is_darwin,
+        .HAVE_KCMVIDEOCODECTYPE_AV1 = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_420YPCBCR10BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR8BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR10BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR16BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR8BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR10BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_444YPCBCR16BIPLANARVIDEORANGE = is_darwin,
+        .HAVE_KCVPIXELFORMATTYPE_422YPCBCR8_YUVS = is_darwin,
 
-        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_SMPTE_ST_2084_PQ = false,
-        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_ITU_R_2100_HLG = false,
-        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_LINEAR = false,
-        .HAVE_KCVIMAGEBUFFERYCBCRMATRIX_ITU_R_2020 = false,
-        .HAVE_KCVIMAGEBUFFERCOLORPRIMARIES_ITU_R_2020 = false,
-        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_ITU_R_2020 = false,
-        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_SMPTE_ST_428_1 = false,
-        .HAVE_KVTQPMODULATIONLEVEL_DEFAULT = false,
+        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_SMPTE_ST_2084_PQ = is_darwin,
+        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_ITU_R_2100_HLG = is_darwin,
+        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_LINEAR = is_darwin,
+        .HAVE_KCVIMAGEBUFFERYCBCRMATRIX_ITU_R_2020 = is_darwin,
+        .HAVE_KCVIMAGEBUFFERCOLORPRIMARIES_ITU_R_2020 = is_darwin,
+        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_ITU_R_2020 = is_darwin,
+        .HAVE_KCVIMAGEBUFFERTRANSFERFUNCTION_SMPTE_ST_428_1 = is_darwin,
+        .HAVE_KVTQPMODULATIONLEVEL_DEFAULT = is_darwin,
         .HAVE_SECPKGCONTEXT_KEYINGMATERIALINFO = is_windows,
 
         .HAVE_SOCKLEN_T = true,
@@ -751,7 +757,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_NVENC = false,
         .CONFIG_VAAPI = false,
         .CONFIG_VDPAU = false,
-        .CONFIG_VIDEOTOOLBOX = false,
+        .CONFIG_VIDEOTOOLBOX = is_darwin,
         .CONFIG_VULKAN = false,
         .CONFIG_V4L2_M2M = t.os.tag == .linux,
         .CONFIG_FTRAPV = false,
@@ -1869,7 +1875,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_H264_QSV_ENCODER = false,
         .CONFIG_H264_V4L2M2M_ENCODER = t.os.tag == .linux,
         .CONFIG_H264_VAAPI_ENCODER = false,
-        .CONFIG_H264_VIDEOTOOLBOX_ENCODER = false,
+        .CONFIG_H264_VIDEOTOOLBOX_ENCODER = is_darwin,
         .CONFIG_H264_VULKAN_ENCODER = false,
         .CONFIG_HEVC_AMF_ENCODER = false,
         .CONFIG_HEVC_D3D12VA_ENCODER = false,
@@ -1920,7 +1926,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_H264_NVDEC_HWACCEL = false,
         .CONFIG_H264_VAAPI_HWACCEL = false,
         .CONFIG_H264_VDPAU_HWACCEL = false,
-        .CONFIG_H264_VIDEOTOOLBOX_HWACCEL = false,
+        .CONFIG_H264_VIDEOTOOLBOX_HWACCEL = is_darwin,
         .CONFIG_H264_VULKAN_HWACCEL = false,
         .CONFIG_HEVC_D3D11VA_HWACCEL = false,
         .CONFIG_HEVC_D3D11VA2_HWACCEL = false,
@@ -1929,7 +1935,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_HEVC_NVDEC_HWACCEL = false,
         .CONFIG_HEVC_VAAPI_HWACCEL = false,
         .CONFIG_HEVC_VDPAU_HWACCEL = false,
-        .CONFIG_HEVC_VIDEOTOOLBOX_HWACCEL = false,
+        .CONFIG_HEVC_VIDEOTOOLBOX_HWACCEL = is_darwin,
         .CONFIG_HEVC_VULKAN_HWACCEL = false,
         .CONFIG_MJPEG_NVDEC_HWACCEL = false,
         .CONFIG_MJPEG_VAAPI_HWACCEL = false,
@@ -1967,7 +1973,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_VP9_NVDEC_HWACCEL = false,
         .CONFIG_VP9_VAAPI_HWACCEL = false,
         .CONFIG_VP9_VDPAU_HWACCEL = false,
-        .CONFIG_VP9_VIDEOTOOLBOX_HWACCEL = false,
+        .CONFIG_VP9_VIDEOTOOLBOX_HWACCEL = is_darwin,
         .CONFIG_VP9_VULKAN_HWACCEL = false,
         .CONFIG_VVC_VAAPI_HWACCEL = false,
         .CONFIG_WMV3_D3D11VA_HWACCEL = false,
@@ -3427,8 +3433,11 @@ fn nasmArgs(t: std.Target) []const []const u8 {
     };
 }
 
-/// `/L/` is Linux, `/W/` Windows, `/U/` every target but Windows.
+/// `/L/` is Linux, `/W/` Windows, `/D/` Darwin, `/U/` every target but Windows.
 fn stripTargetPrefix(t: std.Target, prefixed_path: []const u8) ?[]const u8 {
+    if (std.mem.startsWith(u8, prefixed_path, "/D/")) {
+        return if (t.os.tag.isDarwin()) prefixed_path["/D/".len..] else null;
+    }
     if (std.mem.startsWith(u8, prefixed_path, "/L/")) {
         return if (t.os.tag == .linux) prefixed_path["/L/".len..] else null;
     }
@@ -5343,10 +5352,10 @@ const all_sources = [_][]const u8{
     //"libavcodec/vdpau_vp9.c",
     "libavcodec/version.c",
     "libavcodec/videodsp.c",
-    //"libavcodec/videotoolbox.c",
+    "/D/libavcodec/videotoolbox.c",
     //"libavcodec/videotoolbox_av1.c",
-    //"libavcodec/videotoolbox_vp9.c",
-    //"libavcodec/videotoolboxenc.c",
+    "/D/libavcodec/videotoolbox_vp9.c",
+    "/D/libavcodec/videotoolboxenc.c",
     "libavcodec/vima.c",
     "libavcodec/vlc.c",
     "libavcodec/vmdaudio.c",
@@ -6999,7 +7008,7 @@ const all_sources = [_][]const u8{
     //"libavutil/hwcontext_stub.c",
     //"libavutil/hwcontext_vaapi.c",
     //"libavutil/hwcontext_vdpau.c",
-    //"libavutil/hwcontext_videotoolbox.c",
+    "/D/libavutil/hwcontext_videotoolbox.c",
     //"libavutil/hwcontext_vulkan.c",
     "libavutil/iamf.c",
     "libavutil/imgutils.c",
