@@ -46,7 +46,21 @@ pub fn build(b: *std.Build) void {
     lib.root_module.linkLibrary(libz_dep.artifact("z"));
     if (lazy_mbedtls_dep) |mbedtls_dep| lib.root_module.linkLibrary(mbedtls_dep.artifact("mbedtls"));
     if (lazy_openssl_dep) |openssl_dep| lib.root_module.linkLibrary(openssl_dep.artifact("openssl"));
-    lib.root_module.linkLibrary(libmp3lame_dep.artifact("mp3lame"));
+    // LAME shifts negative values left, which traps under the C sanitizer of safe modes;
+    // the result is the intended one on every target Zig supports, so only that check goes.
+    const libmp3lame = libmp3lame_dep.artifact("mp3lame");
+    for (libmp3lame.root_module.link_objects.items) |link_object| {
+        switch (link_object) {
+            .c_source_files => |c_source_files| {
+                c_source_files.flags = std.mem.concat(b.allocator, []const u8, &.{ c_source_files.flags, &.{"-fno-sanitize=shift-base"} }) catch @panic("OOM");
+            },
+            .c_source_file => |c_source_file| {
+                c_source_file.flags = std.mem.concat(b.allocator, []const u8, &.{ c_source_file.flags, &.{"-fno-sanitize=shift-base"} }) catch @panic("OOM");
+            },
+            else => {},
+        }
+    }
+    lib.root_module.linkLibrary(libmp3lame);
     lib.root_module.linkLibrary(libvorbis_dep.artifact("vorbis"));
     lib.root_module.linkLibrary(libogg_dep.artifact("ogg"));
     lib.root_module.addIncludePath(b.path("."));
