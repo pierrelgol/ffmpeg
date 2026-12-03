@@ -104,6 +104,96 @@ pub extern fn avcodec_open2(avctx: *Codec.Context, codec: *const Codec, options:
 pub extern fn avcodec_send_packet(avctx: *Codec.Context, avpkt: ?*const Packet) c_int;
 /// Prefer `CodecContext.receive_frame`.
 pub extern fn avcodec_receive_frame(avctx: *Codec.Context, frame: *Frame) c_int;
+/// Prefer `Codec.Context.send_frame`.
+pub extern fn avcodec_send_frame(avctx: *Codec.Context, frame: ?*const Frame) c_int;
+/// Prefer `Codec.Context.receive_packet`.
+pub extern fn avcodec_receive_packet(avctx: *Codec.Context, avpkt: *Packet) c_int;
+/// Prefer `Frame.get_buffer`.
+pub extern fn av_frame_get_buffer(frame: *Frame, @"align": c_int) c_int;
+/// Prefer `Frame.make_writable`.
+pub extern fn av_frame_make_writable(frame: *Frame) c_int;
+/// Prefer `Packet.new`.
+pub extern fn av_new_packet(pkt: *Packet, size: c_int) c_int;
+/// Prefer `Codec.Parameters.copy`.
+pub extern fn avcodec_parameters_copy(dst: *Codec.Parameters, src: *const Codec.Parameters) c_int;
+/// Prefer `BSFContext.alloc`.
+pub extern fn av_bsf_get_by_name(name: [*:0]const u8) ?*const BitStreamFilter;
+/// Prefer `BSFContext.alloc`.
+pub extern fn av_bsf_alloc(filter: *const BitStreamFilter, ctx: *?*BSFContext) c_int;
+/// Prefer `BSFContext.init`.
+pub extern fn av_bsf_init(ctx: *BSFContext) c_int;
+/// Prefer `BSFContext.send_packet`.
+pub extern fn av_bsf_send_packet(ctx: *BSFContext, pkt: ?*Packet) c_int;
+/// Prefer `BSFContext.receive_packet`.
+pub extern fn av_bsf_receive_packet(ctx: *BSFContext, pkt: *Packet) c_int;
+/// Prefer `BSFContext.free`.
+pub extern fn av_bsf_free(ctx: *?*BSFContext) void;
+/// Prefer `FormatContext.alloc_output`.
+pub extern fn avformat_alloc_output_context2(ctx: *?*FormatContext, oformat: ?*const OutputFormat, format_name: ?[*:0]const u8, filename: ?[*:0]const u8) c_int;
+/// Prefer `FormatContext.new_stream`.
+pub extern fn avformat_new_stream(s: *FormatContext, c: ?*const Codec) ?*Stream;
+/// Prefer `FormatContext.interleaved_write_frame`.
+pub extern fn av_interleaved_write_frame(s: *FormatContext, pkt: ?*Packet) c_int;
+/// Prefer `InputFormat.find`.
+pub extern fn av_find_input_format(short_name: [*:0]const u8) ?*const InputFormat;
+/// Prefer `Codec.Parameters.alloc`.
+pub extern fn avcodec_parameters_alloc() ?*Codec.Parameters;
+/// Prefer `Codec.Parameters.free`.
+pub extern fn avcodec_parameters_free(par: *?*Codec.Parameters) void;
+/// Prefer `Codec.Parameters.from_context`.
+pub extern fn avcodec_parameters_from_context(par: *Codec.Parameters, codec: *const Codec.Context) c_int;
+/// Prefer `Packet.rescale_ts`.
+pub extern fn av_packet_rescale_ts(pkt: *Packet, tb_src: Rational, tb_dst: Rational) void;
+/// Prefer `ChannelLayout.from_channel_count`.
+pub extern fn av_channel_layout_default(ch_layout: *ChannelLayout, nb_channels: c_int) void;
+/// Prefer `ChannelLayout.copy`.
+pub extern fn av_channel_layout_copy(dst: *ChannelLayout, src: *const ChannelLayout) c_int;
+/// Prefer `AudioFifo.alloc`.
+pub extern fn av_audio_fifo_alloc(sample_fmt: SampleFormat, channels: c_int, nb_samples: c_int) ?*AudioFifo;
+/// Prefer `AudioFifo.free`.
+pub extern fn av_audio_fifo_free(af: *AudioFifo) void;
+/// Prefer `AudioFifo.write`.
+pub extern fn av_audio_fifo_write(af: *AudioFifo, data: [*]const [*]u8, nb_samples: c_int) c_int;
+/// Prefer `AudioFifo.read`.
+pub extern fn av_audio_fifo_read(af: *AudioFifo, data: [*]const [*]u8, nb_samples: c_int) c_int;
+/// Prefer `AudioFifo.size`.
+pub extern fn av_audio_fifo_size(af: *AudioFifo) c_int;
+/// Prefer `Frame.copy_props`.
+pub extern fn av_frame_copy_props(dst: *Frame, src: *const Frame) c_int;
+/// Prefer `Rational.compare_ts`.
+pub extern fn av_compare_ts(ts_a: i64, tb_a: Rational, ts_b: i64, tb_b: Rational) c_int;
+/// Prefer `Rational.rescale_q`.
+pub extern fn av_rescale_q(a: i64, bq: Rational, cq: Rational) i64;
+/// Prefer `FormatContext.init_output`.
+pub extern fn avformat_init_output(s: *FormatContext, options: ?*Dictionary.Mutable) c_int;
+/// Prefer `FormatContext.write_header`.
+pub extern fn avformat_write_header(s: *FormatContext, options: ?*Dictionary.Mutable) c_int;
+/// Prefer `FormatContext.write_frame`.
+pub extern fn av_write_frame(s: *FormatContext, pkt: ?*Packet) c_int;
+/// Prefer `FormatContext.write_trailer`.
+pub extern fn av_write_trailer(s: *FormatContext) c_int;
+/// Prefer `IOContext.flush`.
+pub extern fn avio_flush(s: *IOContext) void;
+/// Prefer `CodecParserContext.init`.
+pub extern fn av_parser_init(codec_id: Codec.ID) ?*CodecParserContext;
+/// Prefer `CodecParserContext.close`.
+pub extern fn av_parser_close(s: *CodecParserContext) void;
+/// Prefer `CodecParserContext.parse2`.
+pub extern fn av_parser_parse2(
+    s: *CodecParserContext,
+    avctx: *Codec.Context,
+    poutbuf: *?[*]u8,
+    poutbuf_size: *c_int,
+    buf: ?[*]const u8,
+    buf_size: c_int,
+    pts: i64,
+    dts: i64,
+    pos: i64,
+) c_int;
+/// Prefer `image.fill_linesizes`.
+pub extern fn av_image_fill_linesizes(linesizes: *[4]c_int, pix_fmt: PixelFormat, width: c_int) c_int;
+/// Prefer `image.fill_plane_sizes`.
+pub extern fn av_image_fill_plane_sizes(size: *[4]usize, pix_fmt: PixelFormat, height: c_int, linesizes: *const [4]isize) c_int;
 /// Prefer `CodecContext.flush_buffers`.
 pub extern fn avcodec_flush_buffers(avctx: *Codec.Context) void;
 
@@ -115,6 +205,8 @@ pub extern fn avcodec_find_decoder(id: Codec.ID) ?*const Codec;
 pub extern fn avcodec_find_decoder_by_name(name: [*:0]const u8) ?*const Codec;
 /// Prefer `Codec.find_encoder`
 pub extern fn avcodec_find_encoder(id: Codec.ID) ?*const Codec;
+/// Prefer `Codec.supported_config`.
+pub extern fn avcodec_get_supported_config(avctx: ?*const Codec.Context, codec: ?*const Codec, config: Codec.Config, flags: c_uint, out_configs: *?*const anyopaque, out_num_configs: ?*c_int) c_int;
 /// Prefer `Codec.find_encoder_by_name`
 pub extern fn avcodec_find_encoder_by_name(name: [*:0]const u8) ?*const Codec;
 /// Prefer `Codec.is_encoder`
@@ -219,6 +311,12 @@ pub extern fn swr_close(swr_context: *swr.Context) void;
 pub extern fn swr_convert(swr_context: *swr.Context, out: [*]const [*]u8, out_count: c_int, in: [*]const [*]const u8, in_count: c_int) c_int;
 /// Prefer `swr.Context.get_delay`
 pub extern fn swr_get_delay(swr_context: *swr.Context, base: i64) i64;
+/// Prefer `swr.Context.config_frame`
+pub extern fn swr_config_frame(swr_context: *swr.Context, output: *const Frame, input: *const Frame) c_int;
+/// Prefer `swr.Context.convert_frame`
+pub extern fn swr_convert_frame(swr_context: *swr.Context, output: *Frame, input: ?*const Frame) c_int;
+/// Prefer `swr.Context.next_pts`
+pub extern fn swr_next_pts(swr_context: *swr.Context, pts: i64) i64;
 
 pub extern fn av_samples_alloc(audio_data: [*]?[*]u8, linesize: ?[*]c_int, nb_channels: c_int, nb_samples: c_int, sample_fmt: SampleFormat, @"align": c_int) c_int;
 pub extern fn av_samples_fill_arrays(audio_data: [*]?[*]u8, linesize: ?[*]c_int, buf: [*]const u8, nb_channels: c_int, nb_samples: c_int, sample_fmt: SampleFormat, @"align": c_int) c_int;
@@ -436,6 +534,9 @@ pub const ERROR = enum(c_int) {
 /// The AVOption/command line parameter names differ in some cases from the C
 /// structure field names for historic reasons or brevity.
 pub const FormatContext = extern struct {
+    /// `flags`: the caller set `pb` and owns it.
+    pub const FLAG_CUSTOM_IO: c_int = 0x0080;
+
     /// A class for logging and @ref avoptions. Set by
     /// avformat_alloc_context(). Exports (de)muxer private options if they
     /// exist.
@@ -848,6 +949,43 @@ pub const FormatContext = extern struct {
     // Free a `FormatContext` and all its streams.
     pub const free = avformat_free_context;
 
+    /// Free with `free`. `format_name` picks the muxer, such as "mp4" or "matroska".
+    pub fn alloc_output(format_name: [*:0]const u8) Error!*FormatContext {
+        var ctx: ?*FormatContext = null;
+        _ = try wrap(avformat_alloc_output_context2(&ctx, null, format_name, null));
+        return ctx orelse unreachable;
+    }
+
+    pub fn new_stream(s: *FormatContext) error{OutOfMemory}!*Stream {
+        return avformat_new_stream(s, null) orelse error.OutOfMemory;
+    }
+
+    /// Set up the muxer without writing anything, so options are checked early.
+    /// On return `options` holds the entries the muxer did not use.
+    pub fn init_output(s: *FormatContext, options: ?*Dictionary.Mutable) Error!void {
+        _ = try wrap(avformat_init_output(s, options));
+    }
+
+    /// On return `options` holds the entries the muxer did not use.
+    pub fn write_header(s: *FormatContext, options: ?*Dictionary.Mutable) Error!void {
+        _ = try wrap(avformat_write_header(s, options));
+    }
+
+    /// Takes the packet's data, leaving `pkt` blank, and buffers packets as
+    /// needed so that streams come out interleaved by dts.
+    pub fn interleaved_write_frame(s: *FormatContext, pkt: *Packet) Error!void {
+        _ = try wrap(av_interleaved_write_frame(s, pkt));
+    }
+
+    /// Does not take ownership of `pkt`.
+    pub fn write_frame(s: *FormatContext, pkt: *Packet) Error!void {
+        _ = try wrap(av_write_frame(s, pkt));
+    }
+
+    pub fn write_trailer(s: *FormatContext) Error!void {
+        _ = try wrap(av_write_trailer(s));
+    }
+
     /// Open an input stream and read the header.
     ///
     /// The codecs are not opened. The stream must be closed with
@@ -1018,6 +1156,11 @@ pub const Class = extern struct {
 };
 
 pub const InputFormat = extern struct {
+    /// Find a demuxer by short name, such as "rawvideo" or "h264".
+    pub fn find(short_name: [*:0]const u8) error{DemuxerNotFound}!*const InputFormat {
+        return av_find_input_format(short_name) orelse error.DemuxerNotFound;
+    }
+
     name: [*c]const u8,
     long_name: [*c]const u8,
     flags: c_int,
@@ -1041,6 +1184,10 @@ pub const InputFormat = extern struct {
 };
 
 pub const OutputFormat = extern struct {
+    /// `flags`: the container stores the codec headers once, so encoders must set
+    /// `Codec.Context.FLAG_GLOBAL_HEADER`.
+    pub const FLAG_GLOBAL_HEADER: c_int = 0x0040;
+
     name: [*c]const u8,
     long_name: [*c]const u8,
     mime_type: [*c]const u8,
@@ -1139,6 +1286,9 @@ pub const IOContext = extern struct {
     ///
     /// The internal buffer is automatically flushed before closing the
     /// resource.
+    /// Write the buffered bytes out through `write_packet`.
+    pub const flush = avio_flush;
+
     pub fn close(s: *IOContext) Error!void {
         _ = try wrap(avio_close(s));
     }
@@ -1160,8 +1310,6 @@ pub const Stream = extern struct {
     metadata: Dictionary.Mutable,
     avg_frame_rate: Rational,
     attached_pic: Packet,
-    side_data: [*]PacketSideData,
-    nb_side_data: c_int,
     event_flags: c_int,
     r_frame_rate: Rational,
     pts_wrap_bits: c_int,
@@ -1389,6 +1537,11 @@ pub const Packet = extern struct {
     opaque_ref: *BufferRef,
     time_base: Rational,
 
+    pub const FLAG_KEY: c_int = 1;
+
+    /// Convert the timestamps of the packet from `tb_src` to `tb_dst`.
+    pub const rescale_ts = av_packet_rescale_ts;
+
     pub fn alloc() error{OutOfMemory}!*Packet {
         return av_packet_alloc() orelse return error.OutOfMemory;
     }
@@ -1407,6 +1560,11 @@ pub const Packet = extern struct {
     /// Unreference the buffer referenced by the packet and reset the
     /// remaining packet fields to their default values.
     pub const unref = av_packet_unref;
+
+    /// Allocate a payload of `size` bytes, followed by zeroed padding.
+    pub fn new(pkt: *Packet, size: c_int) Error!void {
+        _ = try wrap(av_new_packet(pkt, size));
+    }
 };
 
 pub const DeviceInfoList = opaque {};
@@ -1423,6 +1581,16 @@ pub const IODataMarkerType = enum(c_uint) {
 pub const Rational = extern struct {
     num: c_int,
     den: c_int,
+
+    /// Rescale `a` from time base `bq` to time base `cq`, rounding to nearest.
+    pub fn rescale_q(a: i64, bq: Rational, cq: Rational) i64 {
+        return av_rescale_q(a, bq, cq);
+    }
+
+    /// -1 if `ts_a` comes before `ts_b`, 1 if after, 0 if they are the same instant.
+    pub fn compare_ts(ts_a: i64, tb_a: Rational, ts_b: i64, tb_b: Rational) std.math.Order {
+        return std.math.order(av_compare_ts(ts_a, tb_a, ts_b, tb_b), 0);
+    }
 
     pub fn q2d(a: Rational) f64 {
         const num: f64 = @floatFromInt(a.num);
@@ -1705,6 +1873,29 @@ pub const PixelFormat = enum(c_int) {
     GBRAP14LE = 227,
 };
 
+/// A queue of audio samples, to cut frames of one size into frames of another.
+pub const AudioFifo = opaque {
+    pub fn alloc(sample_fmt: SampleFormat, channels: c_int, nb_samples: c_int) error{OutOfMemory}!*AudioFifo {
+        return av_audio_fifo_alloc(sample_fmt, channels, nb_samples) orelse error.OutOfMemory;
+    }
+
+    pub const free = av_audio_fifo_free;
+
+    /// Appends all `nb_samples`, growing the queue as needed.
+    pub fn write(af: *AudioFifo, data: [*]const [*]u8, nb_samples: c_int) Error!void {
+        const written = try wrap(av_audio_fifo_write(af, data, nb_samples));
+        std.debug.assert(written == @as(c_uint, @intCast(nb_samples)));
+    }
+
+    /// Removes up to `nb_samples` and returns how many were read.
+    pub fn read(af: *AudioFifo, data: [*]const [*]u8, nb_samples: c_int) Error!c_int {
+        return @intCast(try wrap(av_audio_fifo_read(af, data, nb_samples)));
+    }
+
+    /// Samples currently queued.
+    pub const size = av_audio_fifo_size;
+};
+
 pub const SampleFormat = enum(c_int) {
     NONE = -1,
     U8 = 0,
@@ -1827,6 +2018,17 @@ pub const ChannelLayout = extern struct {
     /// Asserts both channels are valid.
     /// @return 0 if chl and chl1 are equal, 1 if they are not equal. A negative
     ///         AVERROR code if one or both are invalid.
+    /// The native layout for `nb_channels`, such as stereo for 2.
+    pub fn from_channel_count(nb_channels: c_int) ChannelLayout {
+        var layout: ChannelLayout = undefined;
+        av_channel_layout_default(&layout, nb_channels);
+        return layout;
+    }
+
+    pub fn copy(dst: *ChannelLayout, src: *const ChannelLayout) Error!void {
+        _ = try wrap(av_channel_layout_copy(dst, src));
+    }
+
     pub fn compare(a: *const ChannelLayout, b: *const ChannelLayout) bool {
         return switch (av_channel_layout_compare(a, b)) {
             0 => true,
@@ -2077,6 +2279,10 @@ pub const SEEK = packed struct(c_int) {
 };
 
 pub const Codec = extern struct {
+    /// `capabilities`: the encoder takes audio frames of any size, not just `Context.frame_size`.
+    pub const CAP_VARIABLE_FRAME_SIZE: c_int = 1 << 16;
+    pub const CAP_EXPERIMENTAL: c_int = 1 << 9;
+
     pub const ID = enum(c_uint) {
         NONE = 0,
         MPEG1VIDEO = 1,
@@ -2649,9 +2855,36 @@ pub const Codec = extern struct {
         initial_padding: c_int,
         trailing_padding: c_int,
         seek_preroll: c_int,
+
+        pub fn alloc() error{OutOfMemory}!*Parameters {
+            return avcodec_parameters_alloc() orelse error.OutOfMemory;
+        }
+
+        pub fn free(par: *Parameters) void {
+            var keep_your_dirty_hands_off_my_pointers_ffmpeg: ?*Parameters = par;
+            avcodec_parameters_free(&keep_your_dirty_hands_off_my_pointers_ffmpeg);
+        }
+
+        /// Fill `par` from an opened codec context, including its extradata.
+        pub fn from_context(par: *Parameters, codec: *const Context) Error!void {
+            _ = try wrap(avcodec_parameters_from_context(par, codec));
+        }
+
+        pub fn copy(dst: *Parameters, src: *const Parameters) Error!void {
+            _ = try wrap(avcodec_parameters_copy(dst, src));
+        }
     };
 
     pub const Context = extern struct {
+        /// `flags`: favour latency over compression.
+        pub const FLAG_LOW_DELAY: c_int = 1 << 19;
+        /// `flags`: put the codec headers in `extradata` instead of the first packets.
+        pub const FLAG_GLOBAL_HEADER: c_int = 1 << 22;
+        /// `thread_type`: decode several frames at once.
+        pub const THREAD_FRAME: c_int = 1;
+        /// `thread_type`: decode parts of one frame at once.
+        pub const THREAD_SLICE: c_int = 2;
+
         av_class: *const Class,
         log_level_offset: c_int,
         codec_type: MediaType,
@@ -2909,6 +3142,24 @@ pub const Codec = extern struct {
         /// cost of tearing down and replacing the encoder instance is high.
         ///
         pub const flush_buffers = avcodec_flush_buffers;
+
+        /// Supply a raw frame to an encoder. Null flushes the encoder.
+        ///
+        /// Notable error codes:
+        /// * `Error.WouldBlock`: read packets with `receive_packet` first.
+        /// * `Error.EndOfFile`: the encoder has been flushed.
+        pub fn send_frame(cc: *Context, frame: ?*const Frame) Error!void {
+            _ = try wrap(avcodec_send_frame(cc, frame));
+        }
+
+        /// Read encoded data from an encoder.
+        ///
+        /// Notable error codes:
+        /// * `Error.WouldBlock`: more input is needed.
+        /// * `Error.EndOfFile`: the encoder is fully flushed.
+        pub fn receive_packet(cc: *Context, pkt: *Packet) Error!void {
+            _ = try wrap(avcodec_receive_packet(cc, pkt));
+        }
     };
 
     name: [*:0]const u8,
@@ -2926,7 +3177,30 @@ pub const Codec = extern struct {
     wrapper_name: ?[*:0]const u8,
     ch_layouts: [*]const ChannelLayout,
 
+    pub const Config = enum(c_uint) {
+        PIX_FORMAT,
+        FRAME_RATE,
+        SAMPLE_RATE,
+        SAMPLE_FORMAT,
+        CHANNEL_LAYOUT,
+        COLOR_RANGE,
+        COLOR_SPACE,
+        ALPHA_MODE,
+    };
+
+    /// The values of `config` the codec accepts, empty when it accepts any.
+    pub fn supported_config(codec: *const Codec, comptime Value: type, config: Config) Error![]const Value {
+        var maybe_values: ?*const anyopaque = null;
+        var value_count: c_int = 0;
+        _ = try wrap(avcodec_get_supported_config(null, codec, config, 0, &maybe_values, &value_count));
+
+        const values = maybe_values orelse return &.{};
+        const many_values: [*]const Value = @ptrCast(@alignCast(values));
+        return many_values[0..@intCast(value_count)];
+    }
+
     /// Iterate over all registered codecs.
+    pub const Iterator = opaque {};
     pub const iterate = av_codec_iterate;
 
     /// Find a registered decoder with a matching codec ID.
@@ -3048,7 +3322,7 @@ pub const Frame = extern struct {
     best_effort_timestamp: i64,
     metadata: Dictionary.Mutable,
     decode_error_flags: c_int,
-    hw_frames_ctx: *BufferRef,
+    hw_frames_ctx: ?*BufferRef,
     opaque_ref: *BufferRef,
     crop_top: usize,
     crop_bottom: usize,
@@ -3100,6 +3374,23 @@ pub const Frame = extern struct {
 
     /// Unreference all the buffers referenced by frame and reset the frame fields.
     pub const unref = av_frame_unref;
+
+    /// Copy everything but the data, size and format: timestamps, time base, colour properties, side data.
+    pub fn copy_props(dst: *Frame, src: *const Frame) Error!void {
+        _ = try wrap(av_frame_copy_props(dst, src));
+    }
+
+    /// Allocate data buffers for the `format`, `width` and `height` (video)
+    /// already set on the frame. `alignment` 0 picks one for the current CPU.
+    pub fn get_buffer(frame: *Frame, alignment: c_int) Error!void {
+        _ = try wrap(av_frame_get_buffer(frame, alignment));
+    }
+
+    /// Ensure the frame data is writable, copying it if another reference
+    /// (such as an encoder) still holds it.
+    pub fn make_writable(frame: *Frame) Error!void {
+        _ = try wrap(av_frame_make_writable(frame));
+    }
 };
 
 pub const PictureType = enum(c_uint) {
@@ -3170,6 +3461,74 @@ pub const RcOverride = extern struct {
     qscale: c_int,
     quality_factor: f32,
 };
+
+pub const ComponentDescriptor = extern struct {
+    plane: c_int,
+    step: c_int,
+    offset: c_int,
+    shift: c_int,
+    depth: c_int,
+};
+
+pub const PixFmtDescriptor = extern struct {
+    name: [*:0]const u8,
+    nb_components: u8,
+    log2_chroma_w: u8,
+    log2_chroma_h: u8,
+    flags: u64,
+    comp: [4]ComponentDescriptor,
+    alias: ?[*:0]const u8,
+
+    pub const FLAG_BE: u64 = 1 << 0;
+    pub const FLAG_PAL: u64 = 1 << 1;
+    pub const FLAG_BITSTREAM: u64 = 1 << 2;
+    pub const FLAG_HWACCEL: u64 = 1 << 3;
+    pub const FLAG_PLANAR: u64 = 1 << 4;
+    pub const FLAG_RGB: u64 = 1 << 5;
+    pub const FLAG_ALPHA: u64 = 1 << 7;
+    pub const FLAG_BAYER: u64 = 1 << 8;
+    pub const FLAG_FLOAT: u64 = 1 << 9;
+    pub const FLAG_XYZ: u64 = 1 << 10;
+
+    pub fn get(pixel_format: PixelFormat) ?*const PixFmtDescriptor {
+        return av_pix_fmt_desc_get(pixel_format);
+    }
+};
+
+pub extern fn av_pix_fmt_desc_get(pix_fmt: PixelFormat) ?*const PixFmtDescriptor;
+pub extern fn av_frame_get_side_data(frame: *const Frame, @"type": FrameSideDataType) ?*FrameSideData;
+pub extern fn av_frame_remove_side_data(frame: *Frame, @"type": FrameSideDataType) void;
+pub extern fn av_frame_new_side_data(frame: *Frame, @"type": FrameSideDataType, size: usize) ?*FrameSideData;
+
+pub const HWDeviceType = enum(c_uint) {
+    NONE = 0,
+    VDPAU = 1,
+    CUDA = 2,
+    VAAPI = 3,
+    DXVA2 = 4,
+    QSV = 5,
+    VIDEOTOOLBOX = 6,
+    D3D11VA = 7,
+    DRM = 8,
+    OPENCL = 9,
+    MEDIACODEC = 10,
+    VULKAN = 11,
+    D3D12VA = 12,
+    AMF = 13,
+    _,
+
+    /// Opens the default device of this type; the reference goes to `Codec.Context.hw_device_ctx`.
+    pub fn create_device(device_type: HWDeviceType) Error!*BufferRef {
+        var maybe_device: ?*BufferRef = null;
+        _ = try wrap(av_hwdevice_ctx_create(&maybe_device, device_type, null, null, 0));
+        return maybe_device orelse unreachable;
+    }
+};
+
+pub extern fn av_hwdevice_ctx_create(device_ctx: *?*BufferRef, @"type": HWDeviceType, device: ?[*:0]const u8, opts: ?*anyopaque, flags: c_int) c_int;
+pub extern fn av_buffer_ref(buf: *const BufferRef) ?*BufferRef;
+pub extern fn av_buffer_unref(buf: *?*BufferRef) void;
+pub extern fn av_hwframe_transfer_data(dst: *Frame, src: *const Frame, flags: c_int) c_int;
 
 pub const HWAccel = extern struct {
     name: [*c]const u8,
@@ -3727,11 +4086,159 @@ pub const StreamGroup = extern struct {
         TILE_GRID = 3,
     };
 
-    pub const TileGrid = opaque {};
+    /// How to place the tiles of the group's streams on one canvas, as HEIF stores photos.
+    pub const TileGrid = extern struct {
+        av_class: *const Class,
+        nb_tiles: c_uint,
+        coded_width: c_int,
+        coded_height: c_int,
+        offsets: [*]const Offset,
+        background: [4]u8,
+        horizontal_offset: c_int,
+        vertical_offset: c_int,
+        width: c_int,
+        height: c_int,
+        coded_side_data: ?[*]const PacketSideData,
+        nb_coded_side_data: c_int,
+
+        pub const Offset = extern struct {
+            /// Index of the tile's stream in the group's `streams`.
+            idx: c_uint,
+            horizontal: c_int,
+            vertical: c_int,
+        };
+    };
 };
 
 pub const IAMFAudioElement = opaque {};
 pub const IAMFMixPresentation = opaque {};
+
+/// Required zeroed padding after the end of input buffers given to parsers and decoders.
+pub const INPUT_BUFFER_PADDING_SIZE = 64;
+
+pub const BitStreamFilter = opaque {};
+
+/// Bitstream filter instance, such as `h264_mp4toannexb`.
+pub const BSFContext = extern struct {
+    av_class: *const Class,
+    filter: *const BitStreamFilter,
+    priv_data: ?*anyopaque,
+    /// Parameters of the input stream; set them before `init`.
+    par_in: *Codec.Parameters,
+    /// Parameters of the output stream, set by `init`.
+    par_out: *Codec.Parameters,
+    /// Time base of input packets; set it before `init`.
+    time_base_in: Rational,
+    /// Time base of output packets, set by `init`.
+    time_base_out: Rational,
+
+    pub fn alloc(name: [*:0]const u8) Error!*BSFContext {
+        const filter = av_bsf_get_by_name(name) orelse return error.BsfNotFound;
+        var ctx: ?*BSFContext = null;
+        _ = try wrap(av_bsf_alloc(filter, &ctx));
+        return ctx orelse unreachable;
+    }
+
+    pub fn init(ctx: *BSFContext) Error!void {
+        _ = try wrap(av_bsf_init(ctx));
+    }
+
+    /// Takes ownership of the packet's data, leaving `pkt` blank. Null signals the end of the stream.
+    pub fn send_packet(ctx: *BSFContext, pkt: ?*Packet) Error!void {
+        _ = try wrap(av_bsf_send_packet(ctx, pkt));
+    }
+
+    /// Notable error codes:
+    /// * `Error.WouldBlock`: more input is needed.
+    /// * `Error.EndOfFile`: no more output packets.
+    pub fn receive_packet(ctx: *BSFContext, pkt: *Packet) Error!void {
+        _ = try wrap(av_bsf_receive_packet(ctx, pkt));
+    }
+
+    pub fn free(ctx: *BSFContext) void {
+        var keep_your_dirty_hands_off_my_pointers_ffmpeg: ?*BSFContext = ctx;
+        av_bsf_free(&keep_your_dirty_hands_off_my_pointers_ffmpeg);
+    }
+};
+
+/// Leading fields of AVCodecParserContext; only ever used through a pointer.
+pub const CodecParserContext = extern struct {
+    priv_data: ?*anyopaque,
+    parser: ?*const anyopaque,
+    frame_offset: i64,
+    cur_offset: i64,
+    next_frame_offset: i64,
+    pict_type: c_int,
+    repeat_pict: c_int,
+    pts: i64,
+    dts: i64,
+    last_pts: i64,
+    last_dts: i64,
+    fetch_timestamp: c_int,
+    cur_frame_start_index: c_int,
+    cur_frame_offset: [4]i64,
+    cur_frame_pts: [4]i64,
+    cur_frame_dts: [4]i64,
+    flags: c_int,
+    offset: i64,
+    cur_frame_end: [4]i64,
+    /// 1 when the last packet returned by `parse2` is a keyframe, 0 when it is not, -1 when unknown.
+    key_frame: c_int,
+
+    pub fn init(codec_id: Codec.ID) error{ParserNotFound}!*CodecParserContext {
+        return av_parser_init(codec_id) orelse error.ParserNotFound;
+    }
+
+    pub const close = av_parser_close;
+
+    /// Parse a packet out of `buf`. The returned slice is empty until a
+    /// whole packet is available. Pass null `buf` to flush at end of stream.
+    ///
+    /// `buf` must be followed by `INPUT_BUFFER_PADDING_SIZE` readable bytes.
+    pub fn parse2(
+        s: *CodecParserContext,
+        avctx: *Codec.Context,
+        buf: ?[]const u8,
+        pts: i64,
+        dts: i64,
+        pos: i64,
+    ) Error!struct { consumed: c_uint, packet: []u8 } {
+        var maybe_output: ?[*]u8 = null;
+        var output_size: c_int = 0;
+        var maybe_input: ?[*]const u8 = null;
+        var input_size: c_int = 0;
+        if (buf) |input| {
+            maybe_input = input.ptr;
+            input_size = @intCast(input.len);
+        }
+
+        const consumed = try wrap(av_parser_parse2(s, avctx, &maybe_output, &output_size, maybe_input, input_size, pts, dts, pos));
+
+        const output_len: usize = @intCast(output_size);
+        if (output_len == 0) {
+            return .{ .consumed = consumed, .packet = &.{} };
+        }
+
+        const output = maybe_output orelse unreachable;
+        return .{ .consumed = consumed, .packet = output[0..output_len] };
+    }
+};
+
+pub const image = struct {
+    /// Bytes per row of each plane, without padding.
+    pub fn fill_linesizes(pix_fmt: PixelFormat, width: c_int) Error![4]c_int {
+        var linesizes: [4]c_int = undefined;
+        _ = try wrap(av_image_fill_linesizes(&linesizes, pix_fmt, width));
+        return linesizes;
+    }
+
+    /// Bytes of each plane given its `linesizes`; unused planes are zero.
+    pub fn fill_plane_sizes(pix_fmt: PixelFormat, height: c_int, linesizes: [4]isize) Error![4]usize {
+        var sizes: [4]usize = undefined;
+        _ = try wrap(av_image_fill_plane_sizes(&sizes, pix_fmt, height, &linesizes));
+        return sizes;
+    }
+};
 
 pub const sws = struct {
     pub const Flags = packed struct(c_int) {
@@ -3834,6 +4341,20 @@ pub const swr = struct {
         }
         pub fn get_delay(swr_context: *Context, base: i64) i64 {
             return swr_get_delay(swr_context, base);
+        }
+        /// Sets the context up to convert frames like `input` into frames like `output`.
+        pub fn config_frame(swr_context: *Context, output: *const Frame, input: *const Frame) Error!void {
+            _ = try wrap(swr_config_frame(swr_context, output, input));
+        }
+        /// Converts `input`, or flushes the samples held back when it is null, into
+        /// `output`, allocating its buffers when it has none.
+        pub fn convert_frame(swr_context: *Context, output: *Frame, input: ?*const Frame) Error!void {
+            _ = try wrap(swr_convert_frame(swr_context, output, input));
+        }
+        /// Timestamp of the next output sample, given that of the next input sample, both
+        /// in `1 / (input_rate * output_rate)`; `std.math.minInt(i64)` when there is no input.
+        pub fn next_pts(swr_context: *Context, pts: i64) i64 {
+            return swr_next_pts(swr_context, pts);
         }
     };
 };
